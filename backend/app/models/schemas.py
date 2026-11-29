@@ -258,6 +258,7 @@ class DeadlineOut(BaseModel):
 
 
 class ProofLineOut(BaseModel):
+    id: uuid.UUID
     idx: int
     text: str
     bbox: list[int] | None

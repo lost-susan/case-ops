@@ -3,7 +3,7 @@
 #   2. put TLS files in infrastructure/certs/fullchain.pem and privkey.pem
 #      (local test certificate: openssl req -x509 -nodes -newkey rsa:2048 -days 30 -subj "/CN=localhost" \
 #         -keyout infrastructure/certs/privkey.pem -out infrastructure/certs/fullchain.pem)
-#   3. copy the static frontend files into infrastructure/site/
+#   3. (nothing to copy: nginx serves frontend/public directly)
 #   4. docker compose -f infrastructure/docker-compose.yml --env-file .env up -d --build db
 #      docker compose -f infrastructure/docker-compose.yml --env-file .env run --rm backend python -m app.cli migrate
 #      docker compose -f infrastructure/docker-compose.yml --env-file .env run --rm backend python -m app.cli create-user --email you@firm.com --role admin
@@ -66,7 +66,7 @@ services:
       - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
       - ./nginx/proxy_params.conf:/etc/nginx/proxy_params.conf:ro
       - ./certs:/etc/nginx/certs:ro
-      - ./site:/srv/site:ro
+      - ../frontend/public:/srv/site:ro
     restart: unless-stopped
     cap_drop: ["ALL"]
     cap_add: ["NET_BIND_SERVICE", "CHOWN", "SETGID", "SETUID"]

@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#01161E">
+  <meta name="description" content="Sign in to CASE-OPS, the evidentiary ingestion, de-noising and chronology workspace for trial lawyers.">
+  <title>Sign in — CASE-OPS</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Afacad+Flux:wght@600&family=Instrument+Sans:wght@400;600&family=Source+Code+Pro:wght@400;500&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&icon_names=balance,visibility,visibility_off&display=block">
+  <link rel="stylesheet" href="login.css">
+</head>
+<body>
+  <main class="wrap">
+    <header class="brand">
+      <div class="brand-id">
+        <span class="logo"><span class="ms" aria-hidden="true">balance</span></span>
+        <div class="brand-text">
+          <span class="wordmark">CASE-OPS</span>
+          <span class="tagline">Secure Legal Operations</span>
+        </div>
+      </div>
+    </header>
+
+    <section class="card" aria-labelledby="login-heading">
+      <div>
+        <h1 id="login-heading">Welcome back</h1>
+        <p class="sub">Sign in to your legal workspace</p>
+      </div>
+
+      <form id="login-form" method="post" novalidate>
+        <p id="form-alert" class="alert" role="alert" hidden></p>
+
+        <div class="field">
+          <label for="official-email">Official Email</label>
+          <input id="official-email" name="email" type="email" inputmode="email" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="254" placeholder="lawyer@organization.com" aria-describedby="email-error" required>
+          <p id="email-error" class="field-error" hidden></p>
+        </div>
+
+        <div class="field">
+          <label for="password-input">Password</label>
+          <div class="control">
+            <input id="password-input" name="password" type="password" autocomplete="current-password" autocapitalize="none" spellcheck="false" maxlength="128" placeholder="••••••••••••" aria-describedby="password-error" required>
+            <button id="toggle-password-btn" class="toggle" type="button" aria-label="Show password" aria-controls="password-input" aria-pressed="false">
+              <span id="toggle-password-icon" class="ms sm" aria-hidden="true">visibility</span>
+            </button>
+          </div>
+          <p id="password-error" class="field-error" hidden></p>
+        </div>
+
+        <div class="field" id="totp-field" hidden>
+          <label for="totp-input">Authenticator code</label>
+          <input id="totp-input" name="totp" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" spellcheck="false" placeholder="6-digit code" aria-describedby="totp-error">
+          <p id="totp-error" class="field-error" hidden></p>
+        </div>
+
+        <button id="sign-in-btn" class="btn" type="submit">
+          <span id="sign-in-spinner" class="spin" aria-hidden="true" hidden></span>
+          <span id="sign-in-label">Sign In</span>
+        </button>
+
+        <p id="login-status" class="status" role="status" aria-live="polite" hidden></p>
+      </form>
+
+      <p class="small center">Forgot password? Contact your administrator.</p>
+    </section>
+
+    <footer>
+      <p class="small">Authorized personnel only</p>
+    </footer>
+  </main>
+
+  <noscript><p class="small center">CASE-OPS needs JavaScript to sign in.</p></noscript>
+  <script src="api.js"></script>
+  <script src="login.js"></script>
+</body>
+</html>

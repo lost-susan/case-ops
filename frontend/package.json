@@ -1,0 +1,11 @@
+{
+  "name": "case-ops-frontend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "CASE-OPS frontend: static, dependency-free, served same-origin with the API by nginx",
+  "scripts": {
+    "start": "python -m http.server 8080 --directory public",
+    "test": "node --test"
+  },
+  "engines": { "node": ">=20" }
+}

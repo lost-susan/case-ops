@@ -278,7 +278,7 @@ def proof(line_id: uuid.UUID, ctx: CaseContext = Depends(case_access("viewer")),
     lines = db.scalars(q.order_by(DocLine.page, DocLine.idx)).all()
     return ProofOut(
         document=DocumentOut.model_validate(doc), page=line.page, highlight_index=line.idx, confidence=line.confidence,
-        lines=[ProofLineOut(idx=x.idx, text=x.text, bbox=x.bbox, start_sec=x.start_sec) for x in lines])
+        lines=[ProofLineOut(id=x.id, idx=x.idx, text=x.text, bbox=x.bbox, start_sec=x.start_sec) for x in lines])
 
 
 @router.get("/{case_id}/audit", response_model=list[AuditOut])

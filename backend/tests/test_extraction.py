@@ -67,6 +67,7 @@ def test_whatsapp_export_becomes_events_with_line_proof(authed):
     assert last["source"]["locator"] == "line 5"  # blank line kept, so the locator matches the real file line
     proof = authed.get(f"{API}/cases/{cid}/proofs/{last['source']['line_id']}").json()
     assert proof["lines"][proof["highlight_index"]]["text"].endswith("gas station on Route 9")
+    assert proof["lines"][proof["highlight_index"]]["id"] == last["source"]["line_id"]  # the UI matches the cited line by id
     assert events[0]["occurred_at"].startswith("2026-03-15T01:58:01")  # 9:58 PM New York (EDT) in UTC
 
 

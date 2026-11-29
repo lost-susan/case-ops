@@ -1,4 +1,4 @@
-# CASE-OPS backend
+# CASE-OPS
 
 Evidentiary ingestion, de-noising and chronology API for trial lawyers. Core rule from the PRD, enforced in the
 database schema: **every insight (timeline event, contradiction, deadline) links to a raw source line** (a document line
@@ -6,9 +6,10 @@ with page/bounding box, or an audio segment with a timestamp). Foreign keys to `
 without proof cannot be stored.
 
 ```
+frontend/     static web app (public/: login + workspace, no build step) and its node tests (test/)
 backend/      FastAPI app (app/), Alembic migrations, pytest suite (tests/), Dockerfile
 ai_engine/    extraction providers (mock + local PDF/text/OCR/speech), date finder, contradiction-proposal validation
-infrastructure/   docker-compose.yml (nginx + API + Postgres 16), nginx/ (TLS, rate limits, same-domain proxy)
+infrastructure/   docker-compose.yml (nginx + API + Postgres 16), nginx/ (TLS, rate limits, serves frontend/public + proxies /api/)
 ```
 
 ## Run it
@@ -35,7 +36,10 @@ For OCR install Tesseract (`apt install tesseract-ocr poppler-utils`); without i
 Production-shaped (Postgres, TLS, one domain): follow the numbered steps at the top of `infrastructure/docker-compose.yml`
 (`migrate`, `create-user`, `up`, then schedule `reap`). Copy `.env.example` to `.env` first.
 
-Tests: `cd backend && python -m pytest -q` (80 tests; two migration tests need Postgres and are skipped on SQLite).
+Frontend (try it locally against the dev API): the browser needs the site and `/api/` on one origin, so use the nginx stack below.
+Frontend tests: `cd frontend && npm test` (Node 20+, no dependencies).
+
+Backend tests: `cd backend && python -m pytest -q` (80 tests; two migration tests need Postgres and are skipped on SQLite).
 Set `CASEOPS_TEST_DATABASE_URL=postgresql+psycopg://user:pass@host/db` to run everything on Postgres (use a throw-away
 database: tests create and drop tables). CI does both. OCR tests need `tesseract` and `pdftoppm` and skip without them.
 
@@ -82,7 +86,7 @@ database: tests create and drop tables). CI does both. OCR tests need `tesseract
 | GET | `/cases/{id}/audit`, `/audit/verify` | hash-chained ledger / integrity check |
 | POST | `/webhooks/ingestion` | HMAC-signed callback from an external ingestion worker |
 
-**Frontend contract:** call with `credentials: "include"`; keep `csrf_token` in memory and send it as `X-CSRF-Token` on every
+**Frontend contract** (implemented in `frontend/public/api.js`): call with `credentials: "include"`; keep `csrf_token` in memory and send it as `X-CSRF-Token` on every
 POST/DELETE. After a reload, call `/auth/me` to get it again. Same domain (the nginx setup) needs no CORS. If the frontend and
 API are on different *sites*, add the origin to `CASEOPS_CORS_ORIGINS` and set `CASEOPS_COOKIE_SAMESITE=none` (HTTPS required).
 
@@ -118,4 +122,5 @@ API are on different *sites*, add the origin to `CASEOPS_CORS_ORIGINS` and set `
 - **Background tasks run in-process** (single node); move to a real queue before scaling out. In-app rate limits are per process.
 - **Local file storage:** fine for one host. Use encrypted object storage and malware scanning before multi-node or production use.
 - **No password-reset email flow:** administrators reset passwords and MFA. No SSO.
+- **Frontend gaps:** no screens yet for sharing a case, user administration or MFA enrolment (the API supports all three); PDFs show extracted text lines, not a rendered page with the highlight box (scanned images do get the box).
 - **Not verified here:** the Docker image build, nginx configuration and the live Anthropic API. The test suite itself passes on SQLite and on Postgres 16.
